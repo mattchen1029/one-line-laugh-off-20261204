@@ -25,7 +25,24 @@ def resolve_output_dir(argv):
     return os.getcwd()
 
 
+def validate_entry(text):
+    """Check the entry is one non-empty line of 1-200 chars.
+
+    The gate rejects multi-line or out-of-range entries, so catch a bad
+    line here (before writing) instead of failing at grading time.
+    """
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("entry must be a non-empty, non-whitespace line")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line with no embedded newline")
+    if not 1 <= len(text) <= 200:
+        raise ValueError(f"entry must be 1-200 characters, got {len(text)}")
+    return text
+
+
 def main(argv):
+    print("[one-line-laugh-off] validating entry: single line, 1-200 chars")
+    validate_entry(ONE_LINER)
     out_dir = resolve_output_dir(argv)
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
